@@ -1,0 +1,60 @@
+package com.exalt.identity.controllers;
+
+import com.exalt.identity.models.users.Borrower;
+import com.exalt.identity.services.BorrowerServices;
+import com.exalt.identity.util.ApiResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/**
+ * a borrower controller that gets a request from the client, does a specific job then returns the response
+ * @author Mohammad Rimawi
+ */
+@RestController
+@RequestMapping("/api/borrowers")
+public class BorrowerController {
+    private final BorrowerServices borrowerServices; // Defines the borrower services
+
+    /**
+     * constructor injection
+     * @param borrowerServices
+     */
+    public BorrowerController(BorrowerServices borrowerServices) {
+        this.borrowerServices = borrowerServices;
+    }
+
+    /**
+     * a method for fetching all the borrowers
+     * exists on: /api/borrowers
+     * @return
+     */
+    @GetMapping
+    public ResponseEntity<Map<String, Object>> findAll() {
+        return ResponseEntity.ok(ApiResponse.success(200, borrowerServices.getAllBorrowers()));
+    }
+
+    /**
+     * a method for fetching the borrowers count
+     * exists on: /api/borrowers/count
+     * @return
+     */
+    @GetMapping("/count")
+    public ResponseEntity<Map<String, Object>> count() {
+        int count = borrowerServices.getBorrowerCount();
+        return ResponseEntity.ok(ApiResponse.success(200, count));
+    }
+
+    /**
+     * a method for fetching a specific borrower
+     * /api/borrowers/{id}
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> findById(@PathVariable String id) {
+        Borrower borrower = borrowerServices.findBorrowerById(id);
+        return ResponseEntity.ok(ApiResponse.success(200, borrower));
+    }
+}
