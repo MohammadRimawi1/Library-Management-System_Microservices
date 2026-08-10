@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: identity
+  mongodb:
+    uri: ${MONGO_URI}
+
+server:
+  port: ${PORT}
+
+identity:
+  admin-email: ${ADMIN_EMAIL}
+  admin-password: ${ADMIN_PASSWORD}
+
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${EXPIRATION}
