@@ -1,0 +1,28 @@
+package com.exalt.catalog.models.libraryitems.physicalitems;
+
+/**
+ * A class representing the story that exists in the library as physical object
+ * is another type that the library has other than the book
+ * @author Mohammad Rimawi
+ */
+public class StoryPhysical extends PhysicalItem {
+
+    /**
+     * A Default constructor that calls the LibraryItem class constructor
+     */
+    public StoryPhysical() {
+        super();
+    }
+
+
+    @Override
+    public String toString() {
+        return "Physical Story{" +
+                "id=" + getId() +
+                ", title='" + getTitle() + '\'' +
+                ", author=" + getAuthor() +
+                ", isAvailable=" + isAvailable() + '\'' +
+                ", Number of Copies= " + getNumOfCopies() +
+                '}';
+    }
+}

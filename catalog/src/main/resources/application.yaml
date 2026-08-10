@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: catalog
+  mongodb:
+    uri: ${MONGO_URI}
+
+server:
+  port: ${PORT}
