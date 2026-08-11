@@ -1,8 +1,9 @@
 package com.exalt.catalog.config;
 
-import com.exalt.catalog.security.HeaderAccessDeniedHandler;
-import com.exalt.catalog.security.HeaderAuthEntryPoint;
-import com.exalt.catalog.security.HeaderAuthFilter;
+import com.exalt.catalog.security.InternalServiceAuthFilter;
+import com.exalt.catalog.security.JwtAccessDeniedHandler;
+import com.exalt.catalog.security.JwtAuthEntryPoint;
+import com.exalt.catalog.security.JwtAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,53 +15,42 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * security config for the Catalog microservice - trusts identity headers forwarded by the
- * API Gateway rather than validating a JWT itself (the gateway is the only JWT-validating
- * component in the system)
+ * security config for the Catalog microservice - validates JWTs directly,
+ * same self-contained pattern as Identity and Reservation
  * @author Mohammad Rimawi
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    private final HeaderAuthFilter headerAuthFilter;
-    private final HeaderAuthEntryPoint headerAuthEntryPoint;
-    private final HeaderAccessDeniedHandler headerAccessDeniedHandler;
+    private final JwtAuthFilter jwtAuthFilter;
+    private final JwtAuthEntryPoint jwtAuthEntryPoint;
+    private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
+    private final InternalServiceAuthFilter internalServiceAuthFilter;
 
-    /**
-     * Creates the security configuration with the required security components.
-     * @param headerAuthFilter filter responsible for extracting and authenticating the identity headers forwarded by the API Gateway
-     * @param headerAuthEntryPoint handler used when authentication is required but the request is not authenticated
-     * @param headerAccessDeniedHandler handler used when an authenticated user * does not have sufficient permissions
-     */
-    public SecurityConfig(HeaderAuthFilter headerAuthFilter, HeaderAuthEntryPoint headerAuthEntryPoint,
-                          HeaderAccessDeniedHandler headerAccessDeniedHandler) {
-        this.headerAuthFilter = headerAuthFilter;
-        this.headerAuthEntryPoint = headerAuthEntryPoint;
-        this.headerAccessDeniedHandler = headerAccessDeniedHandler;
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, JwtAuthEntryPoint jwtAuthEntryPoint,
+                          JwtAccessDeniedHandler jwtAccessDeniedHandler, InternalServiceAuthFilter internalServiceAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+        this.jwtAuthEntryPoint = jwtAuthEntryPoint;
+        this.jwtAccessDeniedHandler = jwtAccessDeniedHandler;
+        this.internalServiceAuthFilter = internalServiceAuthFilter;
     }
 
-    /**
-     * Configures the Spring Security filter chain for the Catalog microservice.
-     * The application is configured as stateless and disables CSRF because authentication is handled through request headers rather than sessions.
-     * The {@link HeaderAuthFilter} is executed before Spring Security's standard username/password authentication filter.
-     * Creating library items requires the {@code LIBRARIAN} role, while all other requests require an authenticated user.
-     * @param http the {@link HttpSecurity} instance used to configure web security
-     * @return the configured {@link SecurityFilterChain} * @throws Exception if the security configuration cannot be built
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(headerAuthEntryPoint)
-                        .accessDeniedHandler(headerAccessDeniedHandler)
+                        .authenticationEntryPoint(jwtAuthEntryPoint)
+                        .accessDeniedHandler(jwtAccessDeniedHandler)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.PATCH, "/api/library-items/*/copies/*/availability").hasRole("SERVICE")
                         .requestMatchers(HttpMethod.POST, "/api/library-items").hasRole("LIBRARIAN")
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(headerAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(internalServiceAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

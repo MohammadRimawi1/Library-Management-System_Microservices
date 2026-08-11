@@ -117,7 +117,9 @@ public class UserServices implements UserOperations {
         }
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        return jwtService.generateToken(principal.getUsername(), principal.getUser().getRole().name());
+        User user = principal.getUser();
+        String borrowerId = user.getBorrower() != null ? user.getBorrower().getId() : null;
+        return jwtService.generateToken(principal.getUsername(), user.getRole().name(), borrowerId);
     }
 
     /**

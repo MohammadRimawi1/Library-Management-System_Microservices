@@ -1,5 +1,6 @@
 package com.exalt.catalog.services;
 
+import com.exalt.catalog.dto.AvailabilityDTO;
 import com.exalt.catalog.dto.LibraryItemDTO;
 import com.exalt.catalog.exceptions.ConflictException;
 import com.exalt.catalog.exceptions.ItemNotFoundException;
@@ -149,6 +150,79 @@ public class LibraryItemServices implements LibraryItemOperations {
     @Override
     public int getItemCount() {
         return (int) libraryItemRepository.count();
+    }
+
+    /**
+     * a method for fetching availability info for an item - works for both online and physical items.
+     * copyId is required for physical items, ignored for online items
+     * @param itemId
+     * @param copyId
+     * @return
+     * @throws ItemNotFoundException if the item/copy doesn't exist, or copyId is missing for a physical item
+     */
+    @Override
+    public AvailabilityDTO getAvailability(String itemId, String copyId) {
+        LibraryItem item = findItemById(itemId);
+
+        if (item instanceof OnlineItem) {
+            return new AvailabilityDTO(itemId, true, null, true);
+        }
+
+        if (!(item instanceof PhysicalItem physicalItem)) {
+            throw new ItemNotFoundException("Unsupported item type");
+        }
+
+        if (copyId == null) {
+            throw new ItemNotFoundException("copyId is required for physical items");
+        }
+
+        Copy copy = physicalItem.getCopies().stream()
+                .filter(c -> c.getId().equals(copyId))
+                .findFirst()
+                .orElseThrow(() -> new ItemNotFoundException("Copy not found for this item"));
+
+        return new AvailabilityDTO(itemId, false, copyId, copy.isAvailable());
+    }
+
+    /**
+     * a method for updating a specific copy's availability
+     * @param itemId
+     * @param copyId
+     * @param available
+     */
+    @Override
+    public void setCopyAvailability(String itemId, String copyId, boolean available) {
+        LibraryItem item = findItemById(itemId);
+
+        if (!(item instanceof PhysicalItem physicalItem)) {
+            throw new ItemNotFoundException("Item is not a physical item");
+        }
+
+        Copy copy = findCopyOrThrow(itemId, copyId);
+        copy.setAvailable(available);
+        physicalItem.setAvailable(physicalItem.getCopies().stream().anyMatch(Copy::isAvailable));
+
+        libraryItemRepository.save(physicalItem);
+    }
+
+    /**
+     * a helper for locating a specific copy on a physical item
+     * @param itemId
+     * @param copyId
+     * @return
+     * @throws ItemNotFoundException if the item isn't physical, or the copy doesn't exist
+     */
+    private Copy findCopyOrThrow(String itemId, String copyId) {
+        LibraryItem item = findItemById(itemId);
+
+        if (!(item instanceof PhysicalItem physicalItem)) {
+            throw new ItemNotFoundException("Item is not a physical item");
+        }
+
+        return physicalItem.getCopies().stream()
+                .filter(copy -> copy.getId().equals(copyId))
+                .findFirst()
+                .orElseThrow(() -> new ItemNotFoundException("Copy not found for this item"));
     }
 
     /**
