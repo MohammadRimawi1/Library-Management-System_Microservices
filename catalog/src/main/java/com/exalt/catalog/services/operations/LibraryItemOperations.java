@@ -1,5 +1,6 @@
 package com.exalt.catalog.services.operations;
 
+import com.exalt.catalog.dto.AvailabilityDTO;
 import com.exalt.catalog.dto.LibraryItemDTO;
 import com.exalt.catalog.exceptions.ItemNotFoundException;
 import com.exalt.catalog.models.libraryitems.LibraryItem;
@@ -76,4 +77,23 @@ public interface LibraryItemOperations {
      * @return - the size as long
      */
     int getItemCount();
+
+    /**
+     * a method for fetching availability info for an item - works for both online and physical items
+     * implemented inside LibraryItemServices
+     * @param itemId
+     * @param copyId required for physical items, ignored for online
+     * @return
+     * @throws ItemNotFoundException if the item/copy doesn't exist
+     */
+    AvailabilityDTO getAvailability(String itemId, String copyId);
+
+    /**
+     * a method for updating a specific copy's availability
+     * implemented inside LibraryItemServices
+     * @param itemId
+     * @param copyId
+     * @param available
+     */
+    void setCopyAvailability(String itemId, String copyId, boolean available);
 }

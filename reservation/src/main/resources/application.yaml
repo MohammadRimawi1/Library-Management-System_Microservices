@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: reservation
+  mongodb:
+    uri: ${MONGO_URI}
+
+server:
+  port: ${PORT}
+
+reservation:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-service-key: ${INTERNAL_SERVICE_KEY}
+
+catalog:
+  service:
+    url: ${CATALOG_SERVICE_URL}

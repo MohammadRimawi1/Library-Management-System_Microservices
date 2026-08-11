@@ -27,18 +27,21 @@ public class JwtService {
     }
 
     /**
-     * generates a signed JWT for the given email, embedding their role as a claim
+     * generates a signed JWT for the given email, embedding their role and borrowerId as claims
+     * borrowerId is null for accounts with no linked borrower (e.g. ADMIN)
      * @param email
      * @param role
+     * @param borrowerId
      * @return
      */
-    public String generateToken(String email, String role) {
+    public String generateToken(String email, String role, String borrowerId) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
                 .subject(email)
                 .claim("role", role)
+                .claim("borrowerId", borrowerId)
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(getSigningKey())

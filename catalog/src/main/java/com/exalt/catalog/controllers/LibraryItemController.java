@@ -1,6 +1,7 @@
 package com.exalt.catalog.controllers;
 
 import com.exalt.catalog.dto.LibraryItemDTO;
+import com.exalt.catalog.dto.SetAvailabilityDTO;
 import com.exalt.catalog.models.libraryitems.LibraryItem;
 import com.exalt.catalog.services.LibraryItemServices;
 import com.exalt.catalog.util.ApiResponse;
@@ -50,6 +51,18 @@ public class LibraryItemController {
     }
 
     /**
+     * a method for fetching availability info for an item
+     * exists on: /api/library-items/{itemId}/availability?copyId={copyId}
+     * @param itemId
+     * @param copyId required for physical items
+     * @return
+     */
+    @GetMapping("/{itemId}/availability")
+    public ResponseEntity<Map<String, Object>> getAvailability(@PathVariable String itemId, @RequestParam(required = false) String copyId) {
+        return ResponseEntity.ok(ApiResponse.success(200, libraryItemServices.getAvailability(itemId, copyId)));
+    }
+
+    /**
      * a method for creating a library item
      * exists on: /api/library-items
      * @param libraryItemDTO
@@ -60,5 +73,19 @@ public class LibraryItemController {
         LibraryItem item = libraryItemServices.createItem(libraryItemDTO);
 
         return ResponseEntity.status(201).body(ApiResponse.success(201, item));
+    }
+
+    /**
+     * a method for updating a specific copy's availability - called internally by the Reservation service
+     * exists on: /api/library-items/{itemId}/copies/{copyId}/availability
+     * @param itemId
+     * @param copyId
+     * @param dto
+     * @return
+     */
+    @PatchMapping("/{itemId}/copies/{copyId}/availability")
+    public ResponseEntity<Map<String, Object>> setCopyAvailability(@PathVariable String itemId, @PathVariable String copyId, @RequestBody SetAvailabilityDTO dto) {
+        libraryItemServices.setCopyAvailability(itemId, copyId, dto.available());
+        return ResponseEntity.ok(ApiResponse.success(200, Map.of("updated", true)));
     }
 }
