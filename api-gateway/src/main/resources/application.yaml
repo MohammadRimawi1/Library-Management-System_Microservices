@@ -1,0 +1,23 @@
+server:
+  port: ${PORT}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: identity-service
+              uri: ${IDENTITY_URI}
+              predicates:
+                - Path=/api/auth/**,/api/admin/**,/api/borrowers/**
+            - id: catalog-service
+              uri: ${CATALOG_URI}
+              predicates:
+                - Path=/api/library-items/**
+            - id: reservation-service
+              uri: ${RESERVATION_URI}
+              predicates:
+                - Path=/api/reservations/**
