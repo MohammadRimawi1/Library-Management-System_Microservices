@@ -1,0 +1,53 @@
+services:
+  catalog-service:
+    build: ./catalog
+    environment:
+      PORT: ${CATALOG_PORT}
+      MONGO_URI: ${CATALOG_MONGODB_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    networks:
+      - lms-network
+
+  identity-service:
+    build: ./identity
+    environment:
+      PORT: ${IDENTITY_PORT}
+      MONGO_URI: ${IDENTITY_MONGODB_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      EXPIRATION: ${JWT_EXPIRATION}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    networks:
+      - lms-network
+
+  reservation-service:
+    build: ./reservation
+    environment:
+      PORT: ${RESERVATION_PORT}
+      MONGO_URI: ${RESERVATION_MONGODB_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+      CATALOG_SERVICE_URL: http://catalog-service:8080
+    networks:
+      - lms-network
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8888:8888"
+    environment:
+      PORT: ${API_GATEWAY_PORT}
+      IDENTITY_URI: http://identity-service:8081
+      CATALOG_URI: http://catalog-service:8080
+      RESERVATION_URI: http://reservation-service:8082
+    depends_on:
+      - catalog-service
+      - identity-service
+      - reservation-service
+    networks:
+      - lms-network
+
+networks:
+  lms-network:
+    driver: bridge
