@@ -198,31 +198,15 @@ public class LibraryItemServices implements LibraryItemOperations {
             throw new ItemNotFoundException("Item is not a physical item");
         }
 
-        Copy copy = findCopyOrThrow(itemId, copyId);
+        Copy copy = physicalItem.getCopies().stream()
+                .filter(c -> c.getId().equals(copyId))
+                .findFirst()
+                .orElseThrow(() -> new ItemNotFoundException("Copy not found for this item"));
+
         copy.setAvailable(available);
         physicalItem.setAvailable(physicalItem.getCopies().stream().anyMatch(Copy::isAvailable));
 
         libraryItemRepository.save(physicalItem);
-    }
-
-    /**
-     * a helper for locating a specific copy on a physical item
-     * @param itemId
-     * @param copyId
-     * @return
-     * @throws ItemNotFoundException if the item isn't physical, or the copy doesn't exist
-     */
-    private Copy findCopyOrThrow(String itemId, String copyId) {
-        LibraryItem item = findItemById(itemId);
-
-        if (!(item instanceof PhysicalItem physicalItem)) {
-            throw new ItemNotFoundException("Item is not a physical item");
-        }
-
-        return physicalItem.getCopies().stream()
-                .filter(copy -> copy.getId().equals(copyId))
-                .findFirst()
-                .orElseThrow(() -> new ItemNotFoundException("Copy not found for this item"));
     }
 
     /**

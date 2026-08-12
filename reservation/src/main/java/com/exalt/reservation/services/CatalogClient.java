@@ -3,9 +3,13 @@ package com.exalt.reservation.services;
 import com.exalt.reservation.dto.ItemAvailabilityDTO;
 import com.exalt.reservation.exceptions.ItemNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.Map;
 
 /**
  * a synchronous HTTP client for querying/updating item and copy availability
@@ -15,6 +19,7 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class CatalogClient {
     private final RestClient catalogRestClient;
+    private final ObjectMapper objectMapper;
 
     @Value("${reservation.internal-service-key}")
     private String internalServiceKey;
@@ -22,13 +27,18 @@ public class CatalogClient {
     /**
      * constructor injection
      * @param catalogRestClient
+     * @param objectMapper
      */
-    public CatalogClient(RestClient catalogRestClient) {
+    public CatalogClient(RestClient catalogRestClient, ObjectMapper objectMapper) {
         this.catalogRestClient = catalogRestClient;
+        this.objectMapper = objectMapper;
     }
 
     /**
-     * fetches availability info for an item/copy pair
+     * fetches availability info for an item/copy pair.
+     * Catalog wraps every response in its ApiResponse envelope ({status, timestamp, data}),
+     * so the raw response is deserialized generically first and the actual DTO is
+     * extracted from the "data" field
      * @param itemId
      * @param copyId null for online items
      * @return
@@ -40,9 +50,17 @@ public class CatalogClient {
                     ? "/api/library-items/{itemId}/availability?copyId={copyId}"
                     : "/api/library-items/{itemId}/availability";
 
-            return copyId != null
-                    ? catalogRestClient.get().uri(uri, itemId, copyId).retrieve().body(ItemAvailabilityDTO.class)
-                    : catalogRestClient.get().uri(uri, itemId).retrieve().body(ItemAvailabilityDTO.class);
+            var request = copyId != null
+                    ? catalogRestClient.get().uri(uri, itemId, copyId)
+                    : catalogRestClient.get().uri(uri, itemId);
+
+            Map<String, Object> response = request
+                    .header("X-Internal-Service-Key", internalServiceKey)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+
+            Object data = response.get("data");
+            return objectMapper.convertValue(data, ItemAvailabilityDTO.class);
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 404) {
                 throw new ItemNotFoundException("Item or copy not found in catalog");
