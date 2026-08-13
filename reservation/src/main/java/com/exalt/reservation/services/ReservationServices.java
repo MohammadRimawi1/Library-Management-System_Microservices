@@ -1,7 +1,7 @@
 package com.exalt.reservation.services;
 
 import com.exalt.reservation.dto.ItemAvailabilityDTO;
-import com.exalt.reservation.exceptions.ReservationNotFoundException;
+import com.exalt.reservation.exceptions.notfound.ReservationNotFoundException;
 import com.exalt.reservation.models.reservations.Reservation;
 import com.exalt.reservation.models.reservations.ReservationStatus;
 import com.exalt.reservation.repositories.ReservationRepository;

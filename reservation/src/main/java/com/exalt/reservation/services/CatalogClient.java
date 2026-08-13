@@ -1,7 +1,10 @@
 package com.exalt.reservation.services;
 
 import com.exalt.reservation.dto.ItemAvailabilityDTO;
-import com.exalt.reservation.exceptions.ItemNotFoundException;
+import com.exalt.reservation.exceptions.notfound.ItemNotFoundException;
+import com.exalt.reservation.exceptions.unavailable.CatalogUnavailableException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
@@ -44,6 +47,8 @@ public class CatalogClient {
      * @return
      * @throws ItemNotFoundException if the item or copy doesn't exist
      */
+    @CircuitBreaker(name = "catalogService", fallbackMethod = "getAvailabilityFallback")
+    @Retry(name = "catalogService")
     public ItemAvailabilityDTO getAvailability(String itemId, String copyId) {
         try {
             String uri = copyId != null
@@ -75,6 +80,8 @@ public class CatalogClient {
      * @param copyId
      * @param available
      */
+    @CircuitBreaker(name = "catalogService", fallbackMethod = "setCopyAvailabilityFallback")
+    @Retry(name = "catalogService")
     public void setCopyAvailability(String itemId, String copyId, boolean available) {
         catalogRestClient.patch()
                 .uri("/api/library-items/{itemId}/copies/{copyId}/availability", itemId, copyId)
@@ -85,4 +92,12 @@ public class CatalogClient {
     }
 
     private record SetAvailabilityRequest(boolean available) {}
+
+    private ItemAvailabilityDTO getAvailabilityFallback(String itemId, String copyId, Throwable t) {
+        throw new CatalogUnavailableException("Catalog service is currently unavailable");
+    }
+
+    private void setCopyAvailabilityFallback(String itemId, String copyId, boolean available, Throwable t) {
+        throw new CatalogUnavailableException("Catalog service is currently unavailable");
+    }
 }

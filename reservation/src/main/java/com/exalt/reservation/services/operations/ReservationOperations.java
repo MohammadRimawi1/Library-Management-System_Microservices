@@ -1,6 +1,6 @@
 package com.exalt.reservation.services.operations;
 
-import com.exalt.reservation.exceptions.ReservationNotFoundException;
+import com.exalt.reservation.exceptions.notfound.ReservationNotFoundException;
 import com.exalt.reservation.models.reservations.Reservation;
 
 import java.util.List;

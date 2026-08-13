@@ -15,3 +15,21 @@ reservation:
 catalog:
   service:
     url: ${CATALOG_SERVICE_URL}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalogService:
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions:
+          - com.exalt.reservation.exceptions.notfound.ItemNotFoundException
+  retry:
+    instances:
+      catalogService:
+        max-attempts: 3
+        wait-duration: 500ms
+        ignore-exceptions:
+          - com.exalt.reservation.exceptions.notfound.ItemNotFoundException
