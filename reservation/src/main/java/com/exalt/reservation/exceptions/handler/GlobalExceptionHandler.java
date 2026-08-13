@@ -1,8 +1,9 @@
 package com.exalt.reservation.exceptions.handler;
 
-import com.exalt.reservation.exceptions.ItemNotFoundException;
-import com.exalt.reservation.exceptions.ItemUnavailableException;
-import com.exalt.reservation.exceptions.ReservationNotFoundException;
+import com.exalt.reservation.exceptions.notfound.ItemNotFoundException;
+import com.exalt.reservation.exceptions.unavailable.CatalogUnavailableException;
+import com.exalt.reservation.exceptions.unavailable.ItemUnavailableException;
+import com.exalt.reservation.exceptions.notfound.ReservationNotFoundException;
 import com.exalt.reservation.util.ApiResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -183,5 +184,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNoResourceFound(NoResourceFoundException e) {
         return ResponseEntity.status(404).body(ApiResponse.error(404, "Not Found", "The requested resource does not exist"));
+    }
+
+    @ExceptionHandler(CatalogUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleCatalogUnavailable(CatalogUnavailableException e) {
+        return ResponseEntity.status(503).body(ApiResponse.error(503, "Service Unavailable", e.getMessage()));
     }
 }

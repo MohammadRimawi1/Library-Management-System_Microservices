@@ -1,4 +1,4 @@
-package com.exalt.reservation.exceptions;
+package com.exalt.reservation.exceptions.notfound;
 
 /**
  * a class that throws an unchecked exception if there was no item found

@@ -1,4 +1,4 @@
-package com.exalt.reservation.exceptions;
+package com.exalt.reservation.exceptions.unavailable;
 
 /**
  * a class that throws an unchecked exception if the item was unavailable

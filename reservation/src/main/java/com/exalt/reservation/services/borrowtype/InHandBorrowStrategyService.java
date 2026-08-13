@@ -1,6 +1,6 @@
 package com.exalt.reservation.services.borrowtype;
 
-import com.exalt.reservation.exceptions.ItemUnavailableException;
+import com.exalt.reservation.exceptions.unavailable.ItemUnavailableException;
 import com.exalt.reservation.models.reservations.Reservation;
 import com.exalt.reservation.models.reservations.ReservationStatus;
 import com.exalt.reservation.services.CatalogClient;

@@ -1,7 +1,5 @@
 package com.exalt.catalog.exceptions;
 
-//Fixed
-
 /**
  * a class that throws an unchecked exception if there was no item found
  * @author Mohammad Rimawi
